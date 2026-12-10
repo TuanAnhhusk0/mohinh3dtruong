@@ -32,8 +32,14 @@
   #info .x { position: absolute; right: 4px; top: 4px; background: none; border: 0; font-size: 16px; padding: 6px 10px; }
   .tag { position: fixed; transform: translate(-50%, -100%); font-size: 12px; padding: 4px 9px; white-space: nowrap; border-radius: 6px; }
   .tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 12px; background: #ee8b24; }
-  #pad { position: fixed; right: 14px; bottom: 74px; display: none; grid-template-columns: repeat(3, 52px); gap: 6px; }
-  #pad button { height: 48px; font-size: 18px; user-select: none; touch-action: none; }
+  #pad { display: none; }
+  #joyZone { position: fixed; left: 0; bottom: 0; width: 40vw; height: 58vh; z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #joyBase { position: absolute; left: 28px; bottom: 24px; width: 128px; height: 128px; border-radius: 50%; background: rgba(17,28,44,.35); border: 2px solid rgba(255,255,255,.5); pointer-events: none; }
+  #joyKnob { position: absolute; left: 34px; top: 34px; width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.82); box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+  #joyZone.on #joyKnob { background: #ee8b24; }
+  #btnJump, #btnRun { position: fixed; z-index: 3; padding: 0; border-radius: 50%; user-select: none; touch-action: none; }
+  #btnJump { right: 22px; bottom: 28px; width: 70px; height: 70px; font-size: 28px; }
+  #btnRun { right: 106px; bottom: 18px; width: 56px; height: 56px; font-size: 22px; }
   #hint { position: fixed; left: 50%; top: 168px; transform: translateX(-50%); padding: 8px 14px; font-size: 13px; display: none; text-align: center; width: max-content; max-width: calc(100vw - 24px); }
   #loading { position: fixed; inset: 0; display: grid; place-items: center; background: #14223a; z-index: 9; text-align: center; padding: 20px; }
   #place { position: fixed; left: 12px; top: 84px; width: min(340px, calc(100vw - 24px)); padding: 9px 13px; border-left: 4px solid #ee8b24; }
@@ -146,6 +152,26 @@
   @keyframes roi { to { transform: translateY(105vh) rotate(900deg); } }
   [hidden] { display: none !important; }
   @media (max-width: 760px) { #ticket { right: auto; left: 8px; bottom: auto; top: 232px; font-size: 12px; } #tools, body.walking #tools { max-width: calc(100vw - 20px); } #mini { left: auto; right: 8px; bottom: auto; top: 96px; width: 170px; height: 122px; } #guide { top: 130px !important; } body.walking #tools { top: auto; bottom: 10px; } #hud { top: 96px; font-size: 13px; } #say { bottom: auto; top: 140px; } body.walking header { display: none; } #place { top: 10px; width: calc(100vw - 24px); } body.walking #place span { font-size: 11.5px; } #walkTools { top: auto; right: auto; left: 10px; bottom: 124px; } #act { bottom: 254px; } #tools { top: auto; bottom: 62px; } #info { bottom: 112px; } header h1 { font-size: 14px; } .tag { font-size: 10.5px; } #pad { bottom: 120px; } }
+  #btnUI { position: fixed; left: 8px; top: 8px; z-index: 6; width: 44px; height: 40px; padding: 0; font-size: 19px; }
+  header, #place, body.walking #place { left: 60px; }
+  body.anUI #btnUI { opacity: .5; }
+  body.anUI header, body.anUI #tools, body.anUI #places, body.anUI #info, body.anUI #walkTools, body.anUI #place, body.anUI #mini, body.anUI #guide, body.anUI #storyBar, body.anUI #ticket, body.anUI #hint, body.anUI .tag { display: none !important; }
+  body.cinema #btnUI { display: none; }
+  @media (pointer: coarse) {
+    body.walking #tools { top: 96px; bottom: auto; right: 8px; max-width: calc(100vw - 20px); }
+    body.walking #walkTools { left: auto; right: 8px; top: 188px; bottom: auto; max-height: calc(100vh - 420px); }
+    body.walking #place { top: 8px; width: min(290px, calc(100vw - 72px)); }
+    body.walking #act { bottom: 176px; }
+    body.walking #say { top: auto; bottom: 232px; }
+    body.walking #storyBar { left: auto; right: 8px; bottom: 112px; width: min(240px, 42vw); }
+    body.walking #ticket { bottom: 112px; }
+  }
+  @media (pointer: coarse) and (orientation: landscape) {
+    body.walking #tools { top: 8px; max-width: calc(100vw - 370px); }
+    body.walking #walkTools { top: 98px; max-height: calc(100vh - 208px); }
+    body.walking #act { bottom: 10px; max-width: calc(100vw - 360px); min-width: 200px; }
+    body.walking #say { bottom: 64px; width: min(420px, calc(100vw - 360px)); min-width: 220px; }
+  }
 </style>
 </head>
 <body>
@@ -219,9 +245,10 @@
   </div>
 </div>
 <div id="pad">
-  <button id="btnJump" type="button" aria-label="Nhảy">⤒</button><button data-k="w">▲</button><button id="btnRun" type="button" aria-label="Chạy nhanh">🏃</button>
-  <button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button>
+  <div id="joyZone" aria-label="Cần gạt di chuyển"><div id="joyBase"><div id="joyKnob"></div></div></div>
+  <button id="btnJump" type="button" aria-label="Nhảy">⤒</button><button id="btnRun" type="button" aria-label="Chạy nhanh">🏃</button>
 </div>
+<button id="btnUI" type="button" aria-label="Ẩn hoặc hiện các nút">🙈</button>
 <nav id="places"></nav>
 
 <!-- three.js r170 (https://threejs.org), (c) 2010-2024 Three.js Authors, giấy phép MIT: nhúng sẵn để mở trang không cần mạng -->
@@ -2835,7 +2862,8 @@ function setWalk(on) {
   document.body.classList.toggle('walking', on);
   hint.style.display = on ? 'block' : 'none';
   walkTools.hidden = !on;
-  pad.style.display = on && coarse ? 'grid' : 'none';
+  pad.style.display = on && coarse ? 'block' : 'none';
+  walk.joy = null;
   camera.fov = on ? 60 : 38;
   camera.updateProjectionMatrix();
   walk.keys.clear();
@@ -3092,10 +3120,55 @@ addEventListener('keyup', (e) => { const k = KEY[e.key.toLowerCase()]; if (k) wa
 addEventListener('blur', () => walk.keys.clear());
 document.getElementById('btnJump').onpointerdown = () => { if (walk.act?.id === 'bongro') walk.act.hit(); else jump(); };
 document.getElementById('btnRun').onclick = (e) => { const on = e.currentTarget.classList.toggle('on'); walk.running = on; };
-for (const b of pad.querySelectorAll('button[data-k]')) {
-  b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); walk.keys.add(b.dataset.k); };
-  b.onpointerup = b.onpointercancel = () => walk.keys.delete(b.dataset.k);
+/* Cần gạt kiểu Liên Quân: chạm đâu ở góc trái thì cần hiện ở đó, đẩy hướng nào đi hướng ấy */
+const joyZone = document.getElementById('joyZone'), joyBase = document.getElementById('joyBase'), joyKnob = document.getElementById('joyKnob');
+const JOY_R = 52;
+let joyId = null, joyAt = [0, 0];
+function joyMove(e) {
+  let dx = e.clientX - joyAt[0], dy = e.clientY - joyAt[1];
+  const d = Math.hypot(dx, dy);
+  if (d > JOY_R) { dx *= JOY_R / d; dy *= JOY_R / d; }
+  joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  const x = d > 10 ? dx / JOY_R : 0, y = d > 10 ? dy / JOY_R : 0;
+  walk.joy = x || y ? { x, y } : null;               // hướng chính xác 360 độ cho đi bộ, bơi, đá bóng
+  for (const [key, on] of [['w', y < -0.38], ['s', y > 0.38], ['a', x < -0.38], ['d', x > 0.38]]) walk.keys[on ? 'add' : 'delete'](key);   // xe đạp và trò chơi vẫn dùng W A S D
 }
+function joyEnd() {
+  if (joyId === null) return;
+  joyId = null; walk.joy = null;
+  for (const key of ['w', 'a', 's', 'd']) walk.keys.delete(key);
+  joyKnob.style.transform = '';
+  joyBase.style.left = joyBase.style.top = joyBase.style.bottom = '';
+  joyZone.classList.remove('on');
+}
+joyZone.addEventListener('pointerdown', (e) => {
+  if (joyId !== null) return;
+  e.preventDefault();
+  joyId = e.pointerId;
+  try { joyZone.setPointerCapture(joyId); } catch { /* trình duyệt cũ */ }
+  const z = joyZone.getBoundingClientRect();
+  const x = Math.max(68, Math.min(z.width - 68, e.clientX - z.left)), y = Math.max(68, Math.min(z.height - 68, e.clientY - z.top));
+  joyBase.style.left = `${x - 64}px`; joyBase.style.top = `${y - 64}px`; joyBase.style.bottom = 'auto';
+  joyAt = [z.left + x, z.top + y];
+  joyZone.classList.add('on');
+  joyMove(e);
+});
+joyZone.addEventListener('pointermove', (e) => { if (e.pointerId === joyId) joyMove(e); });
+for (const loai of ['pointerup', 'pointercancel', 'lostpointercapture']) joyZone.addEventListener(loai, (e) => { if (e.pointerId === joyId) joyEnd(); });
+addEventListener('blur', joyEnd);
+
+/* Ẩn / hiện các nút chức năng cho đỡ che màn hình */
+const btnUI = document.getElementById('btnUI');
+function setUI(an) {
+  document.body.classList.toggle('anUI', an);
+  btnUI.textContent = an ? '👁' : '🙈';
+  btnUI.title = an ? 'Hiện các nút' : 'Ẩn các nút';
+  try { localStorage.setItem('ltv3d-an-nut', an ? '1' : ''); } catch { /* không lưu được thì thôi */ }
+}
+btnUI.onclick = () => { setUI(!document.body.classList.contains('anUI')); btnUI.blur(); };
+let daAn = false;
+try { daAn = localStorage.getItem('ltv3d-an-nut') === '1'; } catch { /* chế độ riêng tư */ }
+setUI(daAn);
 const view = renderer.domElement;
 const locked = () => document.pointerLockElement === view;
 const clampPitch = (p) => Math.max(walk.firstPerson ? -0.7 : -0.05, Math.min(walk.firstPerson ? 0.9 : 1.1, p));
@@ -3110,15 +3183,14 @@ view.addEventListener('pointerdown', (e) => {
   if (locked()) walk.act?.hit?.();
   else view.requestPointerLock?.()?.catch?.(() => { /* không khóa được con trỏ thì vẫn kéo chuột để nhìn */ });
 });
-view.addEventListener('pointerdown', (e) => { if (walk.on && !locked()) { walk.drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { view.setPointerCapture(e.pointerId); } catch { /* đang khóa con trỏ thì không cần giữ */ } } });
+view.addEventListener('pointerdown', (e) => { if (walk.on && !locked() && (e.pointerType === 'mouse' || e.clientX > innerWidth * 0.4)) { walk.drag = { x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType !== 'mouse' }; try { view.setPointerCapture(e.pointerId); } catch { /* đang khóa con trỏ thì không cần giữ */ } } });
 view.addEventListener('pointermove', (e) => {
   if (!walk.on || !walk.drag || walk.drag.id !== e.pointerId) return;
-  walk.yaw += (e.clientX - walk.drag.x) * 0.0055;
+  walk.yaw += (e.clientX - walk.drag.x) * (walk.drag.touch ? -0.0065 : 0.0055);   // cảm ứng: vuốt phải thì nhìn sang phải
   walk.pitch = clampPitch(walk.pitch + (e.clientY - walk.drag.y) * 0.004);
   walk.drag.x = e.clientX; walk.drag.y = e.clientY;
 });
-view.addEventListener('pointerup', () => { walk.drag = null; });
-view.addEventListener('pointercancel', () => { walk.drag = null; });
+for (const loai of ['pointerup', 'pointercancel']) view.addEventListener(loai, (e) => { if (walk.drag?.id === e.pointerId) walk.drag = null; });   // nhấc ngón cần gạt không làm đứt thao tác xoay
 
 /* nhảy: độ cao so với mặt đang đứng */
 const hop = { y: 0, vy: 0 };
@@ -3142,8 +3214,8 @@ function hopPose(av) {
 }
 /** Hướng đi (đơn vị) theo W A S D, tính theo góc đang nhìn. Trả về [x, z, có đi hay không]. */
 function steer() {
-  const k = walk.keys;
-  const f = (k.has('w') ? 1 : 0) - (k.has('s') ? 1 : 0), r = (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0);
+  const k = walk.keys, j = walk.joy;
+  const f = j ? -j.y : (k.has('w') ? 1 : 0) - (k.has('s') ? 1 : 0), r = j ? j.x : (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0);
   if (!f && !r) return [0, 0, 0];
   const fx = Math.sin(walk.yaw), fz = Math.cos(walk.yaw), n = Math.hypot(f, r);
   return [(fx * f - fz * r) / n, (fz * f + fx * r) / n, 1];
